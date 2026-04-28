@@ -1,12 +1,13 @@
 try:
     import os, traceback
-    import pgcontents
+    import sys
+    sys.path.insert(0, '/app')
+    from ContentsManager import PostgreSQLContentsManager
     from jupyter_server.auth import passwd
 
     c = get_config()
 
     c.ServerApp.root_dir = '/'
-    uid = os.environ.get('SCALINGO_UID', '')
 
     passwd_env = os.environ.get("JUPYTER_NOTEBOOK_PASSWORD", "")
     if passwd_env:
@@ -21,11 +22,10 @@ try:
     if db_url.startswith("postgres://"):
         db_url = db_url.replace("postgres://", "postgresql://", 1)
 
-    c.ServerApp.contents_manager_class = pgcontents.PostgresContentsManager
-    c.PostgresContentsManager.db_url = db_url
-    c.PostgresContentsManager.user_id = uid
+    c.ServerApp.contents_manager_class = PostgreSQLContentsManager
+    c.PostgreSQLContentsManager.db_url = db_url
 
-    print("Using pgcontents/PostgresContentsManager")
+    print("Using PostgreSQLContentsManager")
 
 except Exception:
     traceback.print_exc()
