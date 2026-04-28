@@ -11,12 +11,12 @@ try:
 
     passwd_env = os.environ.get("JUPYTER_NOTEBOOK_PASSWORD", "")
     if passwd_env:
+        if len(passwd_env) < 12:
+            print("ERROR: JUPYTER_NOTEBOOK_PASSWORD must be at least 12 characters")
+            exit(-1)
         c.ServerApp.password = passwd(passwd_env)
-    else:
-        c.ServerApp.token = ""
-        c.ServerApp.password = ""
 
-    c.ServerApp.terminado_settings = {'shell_command': ['/bin/bash']}
+    c.ServerApp.terminals_enabled = False
 
     db_url = os.getenv('DATABASE_URL') or os.getenv('SCALINGO_POSTGRESQL_URL', '')
     if db_url.startswith("postgres://"):
