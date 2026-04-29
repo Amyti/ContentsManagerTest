@@ -139,12 +139,15 @@ class PostgreSQLContentsManager(ContentsManager):
 
         if model["type"] == "notebook":
             nb = nbformat.from_dict(model["content"])
-            nbformat.validate(nb)
+            try:
+                nbformat.validate(nb)
+            except nbformat.ValidationError as e:
+                raise HTTPError(400, f"Invalid notebook: {e}")
             content_str = nbformat.writes(nb)
             _check_size(content_str, "Notebook")
             fmt, mime = "text", "application/x-ipynb+json"
         elif model["type"] == "file":
-            content_str = model.get("content", "")
+            content_str = model.get("content") or ""
             _check_size(content_str, "File")
             fmt = model.get("format", "text")
             mime = model.get("mimetype") or mimetypes.guess_type(path)[0] or "text/plain"
@@ -179,6 +182,8 @@ class PostgreSQLContentsManager(ContentsManager):
 
     def rename_file(self, old_path, new_path):
         old_path, new_path = _clean(old_path), _clean(new_path)
+        if not self.file_exists(old_path):
+            raise HTTPError(404, f"No such file: {old_path}")
         if self.file_exists(new_path):
             raise HTTPError(409, f"File already exists: {new_path}")
         with self._engine.connect() as conn:

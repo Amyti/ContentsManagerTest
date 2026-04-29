@@ -1,4 +1,3 @@
-import mimetypes
 from datetime import datetime, timezone
 
 from tornado.web import HTTPError
